@@ -7,17 +7,19 @@ import { EyeIcon, EyeOffIcon } from "lucide-react";
 import { toast, Bounce } from "react-toastify";
 import { CircularProgress } from "@mui/material";
 import { useNavigate } from "react-router";
+import { SessionContext } from "../context/SessionContext";
+
 
 export function Login({ value }) {
   // User Context
   const {
-    handleSignIn,
-    handleSignUp,
-    session,
-    sessionLoading,
-    sessionMessage,
-    sessionError,
-  } = useContext(CartContext);
+  handleSignIn,
+  handleSignUp,
+  session,
+  sessionLoading,
+  sessionMessage,
+  sessionError,
+} = useContext(SessionContext);
 
   const navigate = useNavigate();
   useEffect(() => {
@@ -42,7 +44,6 @@ export function Login({ value }) {
   }, [value]);
 
   useEffect(() => {
-    // Monitor changes in sessionMessage and sessionError
     if (sessionMessage) {
       toast.success(sessionMessage, {
         position: "top-center",
@@ -89,8 +90,6 @@ export function Login({ value }) {
   async function handleSubmit(e) {
     e.preventDefault();
 
-    // Basic validation
-    // TODO: Fazer validação com REGEX
     const newErrors = {};
     if (!formValues.email) newErrors.email = "Email is required";
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

@@ -1,215 +1,239 @@
-import { useState, useEffect, createContext } from "react";
+import { useState, useEffect, createContext, useContext } from "react";
 import { supabase } from "../utils/supabase";
+import { SessionContext } from "./SessionContext";
 
 export const CartContext = createContext({
-  // Products and loading/error states
   products: [],
   loading: false,
   error: null,
-  // Cart management
   cart: [],
   addToCart: () => {},
   updateQtyCart: () => {},
   clearCart: () => {},
-  // User management
-  session: null,
-  sessionLoading: false,
-  sessionMessage: null,
-  sessionError: null,
-  handleSignUp: () => {},
-  handleSignIn: () => {},
-  handleSignOut: () => {},
 });
 
 export function CartProvider({ children }) {
+  const { session } = useContext(SessionContext);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    async function fetchProductsSupabase() {
-      const { data, error } = await supabase.from("product_2v").select();
-      if (error) {
-        setError(`Fetching products failed! ${error}`);
-      } else {
-        setProducts(data);
-      }
-      setLoading(false);
-    }
-    fetchProductsSupabase();
-    //   async function fetchProductsAPI() {
-    //     // Fetch products from the API
-    //     var category = "beauty";
-    //     var limit = 12;
-    //     var apiUrl = `https://dummyjson.com/products/category/${category}?limit=${limit}&select=id,thumbnail,title,price,description`;
-
-    //     try {
-    //       const response = await fetch(apiUrl);
-    //       const data = await response.json();
-    //       setProducts(data.products);
-    //     } catch (error) {
-    //       setError(error);
-    //     } finally {
-    //       setLoading(false);
-    //     }
-    //   }
-    //   setTimeout(() => {
-    //     fetchProductsAPI();
-    //   }, 100);
-  }, []);
-
-  // Cart State Management
   const [cart, setCart] = useState([]);
 
-  // supabase.from("cart").select("*").eq("user_id", session.user.id)
+  // FETCH PRODUCTS — versão correta e única
+  async function fetchProductsSupabase() {
+    setLoading(true);
 
-  function addToCart(product) {
-    // Check if the product is already in the cart
-    const existingProduct = cart.find((item) => item.id === product.id);
-    if (existingProduct) {
-      // If it exists, update the quantity
-      updateQtyCart(product.id, existingProduct.quantity + 1);
+    const { data, error } = await supabase.from("product_2v").select("*");
+
+    if (error) {
+      setError(error);
     } else {
-      setCart((prevCart) => [...prevCart, { ...product, quantity: 1 }]);
+      setProducts(data);
+    }
+
+    setLoading(false);
+  }
+
+  // EXECUTA FETCH INICIAL
+  useEffect(() => {
+    fetchProductsSupabase();
+  }, []);
+
+  // LOAD CART WHEN USER LOGS IN
+  useEffect(() => {
+    async function loadCart() {
+      if (!session) {
+        setCart([]);
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from("cart")
+        .select("*")
+        .eq("customer_id", session.user.id);
+
+      if (!error && data) setCart(data);
+    }
+
+    loadCart();
+  }, [session]);
+
+  // ADD ITEM
+  async function addToCart(product) {
+    if (!session) {
+      alert("You must be logged in to add items to the cart.");
+      return;
+    }
+
+    const customer_id = session.user.id;
+
+    const existing = cart.find((p) => p.product_id === product.id);
+
+    if (existing) {
+      updateQtyCart(product.id, existing.quantity + 1);
+      return;
+    }
+
+    const { data, error } = await supabase
+      .from("cart")
+      .insert([
+        {
+          customer_id,
+          product_id: product.id,
+          title: product.title,
+          description: product.description,
+          price: product.price,
+          thumbnail: product.thumbnail,
+          quantity: 1,
+        },
+      ])
+      .select();
+
+    if (!error && data) {
+      setCart((prev) => [...prev, data[0]]);
     }
   }
 
-  function updateQtyCart(productId, quantity) {
-    setCart((prevCart) =>
-      prevCart.map((item) =>
-        item.id === productId ? { ...item, quantity: quantity } : item
-      )
-    );
+  // UPDATE QUANTITY
+  async function updateQtyCart(productId, quantity) {
+    if (!session) return;
+
+    const { data, error } = await supabase
+      .from("cart")
+      .update({ quantity })
+      .eq("customer_id", session.user.id)
+      .eq("product_id", productId)
+      .select();
+
+    if (!error && data) {
+      setCart((prev) =>
+        prev.map((item) =>
+          item.product_id === productId ? { ...item, quantity } : item
+        )
+      );
+    }
   }
 
-  function clearCart() {
+  // CLEAR CART
+  async function clearCart() {
+    if (!session) {
+      setCart([]);
+      return;
+    }
+
+    await supabase.from("cart").delete().eq("customer_id", session.user.id);
+
     setCart([]);
   }
 
-  // User Session Management
-  const [session, setSession] = useState(null);
-  const [sessionLoading, setSessionLoading] = useState(false);
-  const [sessionMessage, setSessionMessage] = useState(null);
-  const [sessionError, setSessionError] = useState(null);
+  // REMOVE ITEM DO CARRINHO
+async function removeFromCart(productId) {
+  if (!session) {
+    setCart((prev) => prev.filter((item) => item.product_id !== productId));
+    return;
+  }
 
-  useEffect(() => {
-    // Verifica se tem sessão ativa no supabase
-    async function getSession() {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      setSession(session || null);
-    }
+  // Remove do banco
+  const { error } = await supabase
+    .from("cart")
+    .delete()
+    .eq("customer_id", session.user.id)
+    .eq("product_id", productId);
 
-    getSession();
+  if (!error) {
+    // Atualiza estado local
+    setCart((prev) => prev.filter((item) => item.product_id !== productId));
+  }
+}
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, session) => {
-      setSession(session || null);
-    });
 
-    return() => subscription.unsubscribe();
-
-  }, []);
-
-  async function handleSignUp(email, password, username) {
-    setSessionLoading(true);
-    setSessionError(null);
-    setSessionMessage(null);
-
+  async function addProduct(newProduct) {
     try {
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: {
-            username: username,
-            admin: false,
-          },
-          emailRedirectTo: `${window.location.origin}/signin`,
-        },
-      });
+      const { data, error } = await supabase
+        .from("product_2v")
+        .insert([newProduct])
+        .select();
 
       if (error) throw error;
 
-      if (data?.user) {
-        setSessionMessage(
-          "Registration successful! Check your email to confirm your account."
-        );
-        window.location.href = "/signin";
+      setProducts((prev) => [...prev, data[0]]);
+
+      return { success: true, product: data[0] };
+    } catch (err) {
+      return { success: false, error: err.message };
+    }
+  }
+
+  //DELETE PRODUCT
+  async function deleteProduct(productId) {
+    try {
+      const { error } = await supabase
+        .from("product_2v")
+        .delete()
+        .eq("id", productId);
+
+      if (error) throw error;
+
+      // Atualiza lista local
+      setProducts((prev) => prev.filter((p) => p.id !== productId));
+
+      setCart((prev) => prev.filter((item) => item.product_id !== productId));
+
+      // REMOVE do carrinho no banco
+      if (session) {
+        await supabase
+          .from("cart")
+          .delete()
+          .eq("customer_id", session.user.id)
+          .eq("product_id", productId);
       }
-    } catch (error) {
-      setSessionError(error.message);
-    } finally {
-      setSessionLoading(false);
+
+      return { success: true };
+    } catch (err) {
+      return { success: false, error: err.message };
     }
   }
 
-  async function handleSignIn(email, password) {
-    setSessionLoading(true);
-    setSessionError(null);
-    setSessionMessage(null);
-
+  async function updateProduct(productId, updatedFields) {
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
+      const { data, error } = await supabase
+        .from("product_2v")
+        .update(updatedFields)
+        .eq("id", productId)
+        .select();
 
       if (error) throw error;
 
-      if (data.session) {
-        setSession(data.session);
-        setSessionMessage("Sign in successful!");
-      }
-    } catch (error) {
-      setSessionError(error.message);
-    } finally {
-      setSessionLoading(false);
+      // Atualiza localmente
+      setProducts((prev) =>
+        prev.map((p) => (p.id === productId ? data[0] : p))
+      );
+
+      return { success: true, product: data[0] };
+    } catch (err) {
+      return { success: false, error: err.message };
     }
   }
-
-  async function handleSignOut() {
-    setSessionLoading(true);
-    setSessionError(null);
-    setSessionMessage(null);
-
-    try {
-      const { error } = await supabase.auth.signOut();
-
-      if (error) throw error;
-
-      setSession(null);
-      window.location.href = "/";
-    } catch (error) {
-      console.log(error.message);
-    } finally {
-      setSessionLoading(false);
-    }
-  }
-
-  const context = {
-    //Products and loading/error states
-    products: products,
-    loading: loading,
-    error: error,
-    //Cart management
-    cart: cart,
-    addToCart: addToCart,
-    updateQtyCart: updateQtyCart,
-    clearCart: clearCart,
-    // User management
-    session: session,
-    sessionLoading: sessionLoading,
-    sessionMessage: sessionMessage,
-    sessionError: sessionError,
-    handleSignUp: handleSignUp,
-    handleSignIn: handleSignIn,
-    handleSignOut: handleSignOut,
-  };
 
   return (
-    <CartContext.Provider value={context}>{children}</CartContext.Provider>
+    <CartContext.Provider
+      value={{
+        products,
+        loading,
+        error,
+        cart,
+        fetchProductsSupabase,
+        addProduct,
+        removeFromCart,
+        deleteProduct,
+        updateProduct,
+        addToCart,
+        updateQtyCart,
+        clearCart,
+      }}
+    >
+      {children}
+    </CartContext.Provider>
   );
 }

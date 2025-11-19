@@ -1,9 +1,11 @@
 import { useContext } from "react";
 import { CartContext } from "../context/CartContext";
+import { SessionContext } from "../context/SessionContext";
+import { AdminProductList } from "./AdminProductList";
 import styles from "./User.module.css";
 
 export function User() {
-  const { session, handleSignOut } = useContext(CartContext);
+  const { session, handleSignOut } = useContext(SessionContext);
   return (
     <div>
       {session ? (
@@ -27,7 +29,16 @@ export function User() {
           <button className={styles.button} onClick={handleSignOut}>
             SIGN OUT
           </button>
+          {session.user.user_metadata.admin ? ( 
+              <div className={styles.adminPanel}>
+                <div className={styles.container2}>
+                <h1>Product Management</h1>
+                </div>
+                <AdminProductList />
+              </div>
+          ) : null }
         </div>
+
       ) : (
         <div className={styles.container}>
           <h1>User not signed in!</h1>

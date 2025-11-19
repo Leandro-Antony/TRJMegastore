@@ -3,9 +3,9 @@ import { useContext } from "react";
 import { CartContext } from "../context/CartContext";
 
 export function Product({ product }) {
-
+  if (!product) return null;
   const { addToCart } = useContext(CartContext);
-
+  
   return (
     <div className={styles.productCard}>
       <img

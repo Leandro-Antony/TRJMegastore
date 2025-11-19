@@ -5,25 +5,31 @@ import { ProductList } from "./components/ProductList";
 import { Cart } from "./components/Cart";
 import { Route, Routes } from "react-router";
 import { CartProvider } from "./context/CartContext";
+import { SessionProvider } from "./context/SessionContext";
 import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import { Login } from "./components/Login";
 import { User } from "./components/User";
+import { AdminProductList } from "./components/AdminProductList";
+import { AdminProduct } from "./components/AdminProduct";
 
 export default function App() {
   return (
     // React Fragment
     <>
       <ToastContainer />
-      <CartProvider>
-        <Header />
-        <Routes>
-          <Route path="/" element={<ProductList />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/signin" element={<Login value="signin" />} />
-          <Route path="/register" element={<Login value="register" />} />
-          <Route path="/user" element={<User />} />
-        </Routes>
-      </CartProvider>
+      <SessionProvider>
+        <CartProvider>
+          <Header />
+          <Routes>
+            <Route path="/" element={<ProductList />} />
+            <Route path="/cart" element={<Cart />} />
+            <Route path="/signin" element={<Login value="signin" />} />
+            <Route path="/register" element={<Login value="register" />} />
+            <Route path="/user" element={<User />} />
+          </Routes>
+        </CartProvider>
+      </SessionProvider>
     </>
   );
 }

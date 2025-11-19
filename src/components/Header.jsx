@@ -3,11 +3,12 @@ import { ShoppingBasket } from "lucide-react";
 import { Link } from "react-router";
 import { useContext } from "react";
 import { CartContext } from "../context/CartContext";
+import { SessionContext } from "../context/SessionContext";
 import { ThemeToggle } from "./ThemeToggle";
 
 export function Header() {
-  const { cart, session } = useContext(CartContext);
-
+  const { cart } = useContext(CartContext);
+  const { session } = useContext(SessionContext);
   return (
     <div className={styles.container}>
       <div>
@@ -16,7 +17,7 @@ export function Header() {
         </Link>
         {session && (
           <Link to="/user" className={styles.welcomeMessage}>
-            Welcome, {session.user.user_metadata.username} {session.user.user_metadata.admin && '(admin ❤)'}
+            Welcome, {session.user.user_metadata.admin && 'Administrator'} {session.user.user_metadata.username} 
           </Link>
         )}
       </div>

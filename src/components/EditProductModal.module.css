@@ -1,0 +1,179 @@
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  background: var(--modal-overlay-bg);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  backdrop-filter: blur(6px) saturate(1.3);
+  z-index: 999;
+}
+
+.modal {
+  width: 95%;
+  max-width: 520px;
+  background: var(--bg-primary);
+  padding: 2rem;
+  border-radius: 16px;
+  box-shadow: 0 12px 32px var(--shadow);
+  border: 1px solid var(--border);
+  animation: fadeIn 0.25s ease-out;
+  backdrop-filter: blur(12px);
+}
+
+.modalHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.8rem;
+}
+
+.modalTitle {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.3px;
+}
+
+.closeButton {
+  background: transparent;
+  border: none;
+  font-size: 1.6rem;
+  cursor: pointer;
+  color: var(--text-primary);
+  transition: opacity 0.2s ease, transform 0.15s ease;
+}
+
+.closeButton:hover {
+  opacity: 0.6;
+  transform: scale(1.15);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.label {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.form input, textarea {
+  width: 100%;
+  background: var(--bg-secondary);   
+  border: 1px solid var(--border);   
+  color: var(--text-primary);        
+  padding: 0.9rem 1rem;
+  font-size: 1.3rem;
+  border-radius: 10px;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form textarea {
+  height: 10rem;
+}
+
+.input:hover,
+.textarea:hover {
+  background: var(--bg-hover);       
+}
+
+.input:focus,
+.textarea:focus {
+  border-color: var(--accent);      
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-focus);
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.actions {
+  margin-top: 2rem;
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+}
+
+.cancel {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  padding: 0.65rem 1.1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.cancel:hover {
+  background: var(--bg-hover);
+  transform: translateY(-2px);
+}
+
+.save {
+  background: var(--accent);
+  border: none;
+  color: var(--primary-contrast);
+  padding: 0.65rem 1.4rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
+}
+
+.save:hover {
+  transform: translateY(-2px);
+  opacity: 0.95;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+:root[data-theme="light"] {
+  --bg-primary: rgba(255, 255, 255, 0.85);
+  --bg-secondary: var(--gray-100);  
+  --bg-hover: var(--gray-200);      
+
+  /* Text / Border / Shadow */
+  --text-primary: var(--text);
+  --border: var(--gray-300);
+  --shadow: rgba(0, 0, 0, 0.12);
+
+  --accent: var(--primary);
+  --accent-focus: rgba(108, 99, 255, 0.18);
+
+  /* overlay */
+  --modal-overlay-bg: rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme="dark"] {
+  --bg-primary: rgba(15, 15, 18, 0.75);
+  
+  --bg-secondary: var(--gray-200); 
+  --bg-hover: var(--gray-300);     
+
+  --text-primary: var(--text);
+  --border: var(--gray-600);
+  --shadow: rgba(0, 0, 0, 0.55);
+
+  --accent: var(--primary);
+  --accent-focus: rgba(139, 128, 255, 0.24);
+
+  --modal-overlay-bg: rgba(0, 0, 0, 0.6);
+}

@@ -70,7 +70,7 @@
   right: -2rem;
   font-size: 1.5rem;
   border-radius: 1rem;
-  background-color: var(--primary-dark);
+  background-color: var(--primary);
   color: var(--gray-100);
   padding: 0.2rem 0.6rem;
   font-weight: bold;
@@ -85,6 +85,5 @@
 }
 
 .welcomeMessage:hover {
-  /* color: var(--primary-dark); */
   text-decoration: underline;
 }

@@ -3,7 +3,7 @@ import { useContext } from "react";
 import { CartContext } from "../context/CartContext";
 
 export function Cart() {
-  const { cart, updateQtyCart, clearCart } = useContext(CartContext);
+  const { cart, updateQtyCart, clearCart, removeFromCart } = useContext(CartContext);
 
   return (
     <div className={styles.cart}>
@@ -11,29 +11,36 @@ export function Cart() {
       {cart.length === 0 ? (
         <p>Your cart is empty.</p>
       ) : (
-        <ul>
+        <ul className={styles.list}>
           {cart.map((product, index) => (
             <li key={index} className={styles.cartItem}>
               <img src={product.thumbnail} alt={product.title} />
               <h3>{product.title}</h3>
               <p>${product.price.toFixed(2)}</p>
               <div className={styles.quantity}>
-                <button
+                <button className={styles.qttBtn}
                   onClick={() =>
-                    updateQtyCart(product.id, product.quantity - 1)
+                    updateQtyCart(product.product_id, product.quantity - 1)
                   }
                   disabled={product.quantity <= 1}
                 >
                   -
                 </button>
                 <span>{product.quantity}</span>
-                <button
+                <button className={styles.qttBtn}
                   onClick={() =>
-                    updateQtyCart(product.id, product.quantity + 1)
+                    updateQtyCart(product.product_id, product.quantity + 1)
                   }
                 >
                   +
                 </button>
+
+                <button
+                className={styles.removeButton}
+                onClick={() => removeFromCart(product.product_id)}
+              >
+                Remove
+              </button>
               </div>
             </li>
           ))}

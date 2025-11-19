@@ -7,10 +7,22 @@
   padding: 2rem;
 }
 
+.container2 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  padding: 2rem;
+}
+
 .container h1 {
   font-size: 4rem;
   color: var(--primary);
-  margin-bottom: 1rem;
+}
+
+.container2 h1 {
+  font-size: 4rem;
+  color: var(--primary);
 }
 
 .userInfo{

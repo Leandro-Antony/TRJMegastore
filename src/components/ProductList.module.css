@@ -7,6 +7,16 @@
   gap: 2rem;
 }
 
+
+.containerAdmin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 5rem;
+  gap: 2rem;
+}
+
+
 .productList {
   padding: 1rem 3rem;
   display: grid;
@@ -51,4 +61,82 @@
 
 .searchButton:hover {
   background-color: var(--primary-dark);
+}
+
+.addP {
+  background-color: var(--primary);
+  color: var(--gray-900);
+  border: none;
+  padding: .5rem 1rem;
+  border-radius: 10px 10px;
+  cursor: pointer;
+  font-size: 2em;
+  font-weight: bold;
+  border: 0.25rem solid var(--gray-900);
+}
+
+.addP svg {
+  vertical-align: middle;
+  margin-right: 0.5rem;
+  size: 1rem;
+}
+
+.modalBackdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  color: var(--text);
+}
+
+.modal {
+  background-color: var(--gray-100);
+  padding: 2rem;
+  border-radius: 1rem;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+  width: 90%;
+  max-width: 50rem;
+
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.modal input, .modal textarea {
+  background-color: var(--gray-200);
+  width: 100%;
+  padding: 1rem;
+  font-size: 1.6rem;
+  border: 0.25rem solid var(--primary);
+  border-radius: 0.5rem;
+  color: var(--text);
+} 
+
+.actions {
+  display: flex;
+  justify-content: space-evenly;
+  margin-top: 1rem;
+}
+
+.actionbtn {
+  background-color: var(--primary);
+  color: var(--gray-900);
+  border: none;
+  padding: 1rem 2rem;
+  border-radius: 1rem;
+  cursor: pointer;
+  font-size: 1.8rem;
+  font-weight: bold;
+  border: 0.25rem solid var(--gray-900);
+}
+
+#cancel {
+  background-color: var(--error);
 }
